@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, CircleAlert, Mail } from 'lucide-react';
+import ChatAsistente from '../components/ChatAsistente.jsx';
 import PageHeading from '../components/PageHeading.jsx';
 import SeguimientoSolicitud from '../components/SeguimientoSolicitud.jsx';
 import VerificacionCorreo from '../components/VerificacionCorreo.jsx';
@@ -46,10 +47,17 @@ export default function Contacto({ retorno, alCompletarRetorno }) {
   const [borradorSeguimiento, setBorradorSeguimiento] = useState(null);
   const envioEnCurso = useRef(false);
   const intento = useRef(null);
+  const tituloSolicitud = useRef(null);
   const confirmando = Boolean(retorno);
+
+  function irAlFormulario() {
+    tituloSolicitud.current?.focus({ preventScroll: true });
+    tituloSolicitud.current?.scrollIntoView({ block: 'start' });
+  }
 
   useEffect(() => {
     if (!retorno) return;
+    irAlFormulario();
     let actual = true;
     retorno.then(confirmacion => {
       if (!actual) return;
@@ -134,19 +142,11 @@ export default function Contacto({ retorno, alCompletarRetorno }) {
       <PageHeading title="Contacto con" emphasis="TechPortfolio">
         Envía una consulta sobre un proyecto web, un catálogo o una herramienta que quieras mejorar.
       </PageHeading>
-      <div className="contact-grid">
-        <aside className="contact-aside">
-          <span className="contact-icon" aria-hidden="true"><Mail size={28} /></span>
-          <h2>Hablemos de tu idea</h2>
-          <p>Cuenta qué problema quieres resolver, quién usaría la solución y qué información conviene tener en cuenta.</p>
-          <div className="contact-mail">
-            <p>Correo oficial</p>
-            <a className="text-link contact-email" href={`mailto:${contactoOficial.email}`}>{contactoOficial.email}</a>
-          </div>
-        </aside>
+      <ChatAsistente alSolicitarProyecto={irAlFormulario} />
+      <div className="contacto-solicitud">
         <form className="card contact-form" aria-labelledby="titulo-solicitud" onSubmit={tramitarSolicitud} noValidate>
           <div className="contact-form-heading">
-            <h2 id="titulo-solicitud">Describe tu proyecto</h2>
+            <h2 id="titulo-solicitud" ref={tituloSolicitud} tabIndex={-1}>Describe tu proyecto</h2>
             <small>Todos los campos salvo Empresa son obligatorios.</small>
           </div>
           {confirmando && <p role="status">Confirmando tu correo…</p>}
@@ -195,6 +195,15 @@ export default function Contacto({ retorno, alCompletarRetorno }) {
       </div>
       {seguimientoDisponible && !confirmando &&
         <SeguimientoSolicitud sesion={sesion} alVerificar={setSesion} borrador={borradorSeguimiento} />}
+      <aside className="contact-aside" aria-labelledby="contacto-oficial-titulo">
+        <span className="contact-icon" aria-hidden="true"><Mail size={28} /></span>
+        <h2 id="contacto-oficial-titulo">Hablemos de tu idea</h2>
+        <p>Cuenta qué problema quieres resolver, quién usaría la solución y qué información conviene tener en cuenta.</p>
+        <div className="contact-mail">
+          <p>Correo oficial</p>
+          <a className="text-link contact-email" href={`mailto:${contactoOficial.email}`}>{contactoOficial.email}</a>
+        </div>
+      </aside>
       <section aria-labelledby="testimonios-titulo">
         <div className="timeline-heading">
           <h2 id="testimonios-titulo">Testimonios</h2>

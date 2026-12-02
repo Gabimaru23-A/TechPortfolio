@@ -33,7 +33,7 @@ async function simularSupabase(context, baseURL, responder = () => ({ json: { co
   const headers = {
     'access-control-allow-origin': baseURL,
     'access-control-expose-headers': 'Retry-After',
-    'access-control-allow-methods': 'POST, OPTIONS',
+    'access-control-allow-methods': 'GET, POST, OPTIONS',
     'access-control-allow-headers': 'authorization, apikey, x-client-info, content-type, x-supabase-api-version'
   };
   context.on('request', peticion => {
@@ -43,10 +43,13 @@ async function simularSupabase(context, baseURL, responder = () => ({ json: { co
     const peticion = route.request();
     if (peticion.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
 
+    const url = new URL(peticion.url());
+    if (url.pathname === '/functions/v1/chat-ti' && peticion.method() === 'GET') {
+      return route.fulfill({ json: { disponible: false }, headers });
+    }
     expect(peticion.method()).toBe('POST');
     expect(peticion.headers().apikey).toBe('sb_publishable_e2e');
     const datos = peticion.postDataJSON();
-    const url = new URL(peticion.url());
     const ruta = url.pathname;
     if (ruta === '/auth/v1/otp') {
       const destino = url.searchParams.get('redirect_to');

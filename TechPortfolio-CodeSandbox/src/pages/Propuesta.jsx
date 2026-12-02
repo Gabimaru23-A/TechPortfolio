@@ -1,29 +1,9 @@
 import { FileText, Layers, LifeBuoy, Monitor } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import PageHeading from '../components/PageHeading.jsx';
+import { propuestaDeValor, soluciones } from '../data/portafolio.js';
 
-const soluciones = [
-  {
-    titulo: 'Desarrollo de interfaces web',
-    texto: 'Facilita consultas y solicitudes desde cualquier pantalla con formularios claros, catálogos y flujos de navegación breves.',
-    icono: Monitor
-  },
-  {
-    titulo: 'Organización de información',
-    texto: 'Encuentra y compara registros que hoy están dispersos mediante fichas coherentes, categorías y filtros.',
-    icono: Layers
-  },
-  {
-    titulo: 'Documentación de software',
-    texto: 'Entrega al equipo una guía de instalación, configuración y pruebas para que pueda retomar y mantener el proyecto.',
-    icono: FileText
-  },
-  {
-    titulo: 'Soporte tecnológico',
-    texto: 'Recupera una tarea interrumpida con un diagnóstico documentado, una corrección verificable y pasos para repetir la comprobación.',
-    icono: LifeBuoy
-  }
-];
+const iconosSoluciones = { web: Monitor, informacion: Layers, documentacion: FileText, soporte: LifeBuoy };
 
 const etapas = [
   { titulo: 'Identificación de necesidades', texto: 'Definir qué debe resolver la herramienta, quién la usará y qué condiciones debe cumplir.' },
@@ -37,7 +17,7 @@ export default function Propuesta() {
   return (
     <section className="container section page value-page">
       <PageHeading label="SERVICIOS Y PROCESO" title="Propuesta de" emphasis="valor">
-        Interfaces para consultar datos y completar tareas, con documentación que facilita mantenerlas.
+        {propuestaDeValor}
       </PageHeading>
 
       <section className="value-services" aria-labelledby="soluciones-titulo">
@@ -45,13 +25,16 @@ export default function Propuesta() {
           <h2 id="soluciones-titulo">Soluciones tecnológicas</h2>
         </div>
         <div className="stack-grid solution-grid">
-          {soluciones.map(({ titulo, texto, icono: Icono }) => (
-            <article className="card stack-card solution-card" key={titulo}>
-              <span className="tile-icon" aria-hidden="true"><Icono size={24} /></span>
-              <h3>{titulo}</h3>
-              <p>{texto}</p>
-            </article>
-          ))}
+          {soluciones.map(({ id, titulo, texto }) => {
+            const Icono = iconosSoluciones[id];
+            return (
+              <article className="card stack-card solution-card" key={id}>
+                <span className="tile-icon" aria-hidden="true"><Icono size={24} /></span>
+                <h3>{titulo}</h3>
+                <p>{texto}</p>
+              </article>
+            );
+          })}
         </div>
       </section>
 

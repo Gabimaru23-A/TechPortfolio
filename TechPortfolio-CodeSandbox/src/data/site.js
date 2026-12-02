@@ -1,4 +1,6 @@
 // Contenido del perfil de demostración y enlaces públicos.
+export { contactoOficial, tecnologias } from './portafolio.js';
+
 function enlaceLinkedIn(valor) {
   if (!valor) return '';
 
@@ -13,11 +15,6 @@ function enlaceLinkedIn(valor) {
     return '';
   }
 }
-
-export const contactoOficial = {
-  email: 'techportafolio1@gmail.com',
-  especialidad: 'Diseño web y soluciones TI'
-};
 
 export const perfil = {
   nombre: 'Alex Rivera',
@@ -34,24 +31,6 @@ export const biografia = [
   { titulo: 'Formación tecnológica', texto: 'Interés en sistemas de información, programación e interfaces web.' },
   { titulo: 'Soluciones empresariales', texto: 'Exploración de herramientas para organizar inventarios, registrar solicitudes y consultar información digital.' },
   { titulo: 'Aprendizaje y calidad', texto: 'Práctica en documentación, validación de formularios y revisión de flujos con teclado y en pantallas pequeñas.' }
-];
-
-export const tecnologias = [
-  {
-    nombre: 'React',
-    imagen: 'icons/react.svg',
-    descripcion: 'Reutiliza las fichas del catálogo en Inicio y Proyectos. Actualiza la lista al aplicar filtros o cambiar de página.'
-  },
-  {
-    nombre: 'JavaScript',
-    imagen: 'icons/javascript.svg',
-    descripcion: 'Lee los proyectos desde JSON, combina los criterios de búsqueda y valida cada campo del formulario antes del envío.'
-  },
-  {
-    nombre: 'CSS',
-    imagen: 'icons/css.svg',
-    descripcion: 'Ajusta tarjetas y menús a cada pantalla, distingue los errores de formulario y mantiene visible el foco del teclado.'
-  }
 ];
 
 export const herramientasIA = [

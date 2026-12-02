@@ -9,3 +9,6 @@ verify_jwt = false
 
 [functions.notificar-solicitudes]
 verify_jwt = false
+
+[functions.chat-ti]
+verify_jwt = false

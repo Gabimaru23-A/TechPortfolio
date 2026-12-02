@@ -1,6 +1,6 @@
 # TechPortfolio
 
-Portafolio web de soluciones TI desarrollado con React, JavaScript, Vite y CSS. Presenta un perfil de demostración, un catálogo de doce proyectos y un formulario de solicitudes con Supabase y EmailJS.
+Portafolio web de soluciones TI desarrollado con React, JavaScript, Vite y CSS. Presenta un perfil de demostración, un catálogo de doce proyectos, un asistente de IA y un formulario de solicitudes con Supabase y EmailJS.
 
 ## Instalación y ejecución
 
@@ -18,6 +18,7 @@ Para verificar el proyecto y previsualizar la compilación:
 
 ```bash
 npm test
+npm run test:e2e
 npm run build
 npm run preview
 ```
@@ -48,13 +49,13 @@ npm run preview -- --mode github-pages
 | Proyectos | `#/proyectos` | Doce fichas, filtros combinables de categoría y tecnología, diez fichas por página, detalle lateral y reintento de carga. |
 | Tecnologías | `#/tecnologias` | Uso de React, JavaScript y CSS, herramientas de IA, formación de ejemplo y tres experiencias ficticias. |
 | Propuesta de valor | `#/propuesta` | Soluciones tecnológicas, proceso de trabajo y enlace al formulario. |
-| Contacto | `#/contacto` | Registro, verificación por correo, seguimiento y cinco testimonios ficticios. |
+| Contacto | `#/contacto` | TechPortfolio AI, registro, verificación por correo, seguimiento y cinco testimonios ficticios. |
 
 El parámetro `proyecto` permite enlazar directamente a una ficha, por ejemplo `#/proyectos?proyecto=TP-003`. El diálogo se puede cerrar con su botón, con Escape o pulsando fuera del panel. Al cerrar, el foco vuelve al botón de la ficha cuando está disponible.
 
 ## Configuración de enlaces y contacto
 
-El correo oficial es **techportafolio1@gmail.com**. La configuración pública está en `src/data/site.js`. Contacto y el pie de página lo muestran como enlace de correo.
+El correo oficial es **techportafolio1@gmail.com**. La configuración pública compartida está en `src/data/portafolio.js`. Contacto y el pie de página lo muestran como enlace de correo.
 
 ### Migraciones y Edge Functions
 
@@ -68,6 +69,7 @@ npx supabase@3.4.0 db push --remote --dry-run --skip-vault
 npx supabase@3.4.0 db push --remote --skip-vault
 npx supabase@3.4.0 functions deploy solicitudes --use-api
 npx supabase@3.4.0 functions deploy notificar-solicitudes --use-api
+npx supabase@3.4.0 functions deploy chat-ti --use-api --yes
 ```
 
 Las dos primeras migraciones crean el registro y protegen la cola. La tercera registra las invocaciones de Cron y permite consumir cada una una sola vez. `solicitudes` valida la clave publicable, la sesión emitida por Supabase Auth y el correo confirmado del titular. `notificar-solicitudes` autoriza la firma del trabajo programado. Ambas usan `SUPABASE_URL` y las claves de servidor que inyecta la plataforma. Para añadir orígenes locales aparte del puerto `5173`, define la lista completa en `SOLICITUDES_ALLOWED_ORIGINS` bajo **Edge Functions → Secrets**. [Despliegue de Edge Functions](https://supabase.com/docs/guides/functions/deploy) · [Variables de Edge Functions](https://supabase.com/docs/guides/functions/secrets)
@@ -131,16 +133,51 @@ Desde **Table Editor → public → solicitudes**, el equipo autorizado puede ca
 1. Usa en Contacto una dirección propia distinta del correo en CC, confirma el enlace recibido y pulsa **Enviar solicitud**. Compara el UUID de pantalla con `codigo` en **Supabase → Table Editor → solicitudes** y con el código en las dos bandejas.
 2. Cambia `estado` a `en_revision` en Supabase, revisa `enviada_en` y comprueba que el aviso muestre el mismo UUID y el estado nuevo. Repite la consulta con el correo titular y comprueba que otro correo verificado reciba el mismo resultado que un código desconocido.
 
+## TechPortfolio AI
+
+El asistente de Contacto ayuda a definir una necesidad, sugiere fichas del catálogo y dirige al visitante al formulario de solicitudes. React llama a la Edge Function `chat-ti`, que usa OpenAI Responses API para generar la respuesta. El modelo recomendado es `gpt-5.4-mini-2026-03-17`, una versión estable de coste reducido. La disponibilidad depende de la cuenta de API autorizada. [Responses API](https://developers.openai.com/api/docs/guides/text) · [Modelo GPT-5.4 mini](https://developers.openai.com/api/docs/models/gpt-5.4-mini)
+
+`supabase/functions/chat-ti/prompt.mjs` mantiene las instrucciones en el servidor. El prompt delimita el alcance, el tono y los datos que el modelo puede presentar como hechos. El servidor reutiliza `src/data/portafolio.js` y `public/data/proyectos.json` para adjuntar los servicios, las tecnologías y hasta tres fichas relevantes según los turnos recientes. La consulta y el historial enviados por el visitante se tratan como texto de usuario.
+
+| Límite | Valor |
+| --- | --- |
+| Consulta | 1.000 caracteres. |
+| Contexto enviado | Hasta 10 mensajes recientes, incluida la consulta actual, y 4.500 caracteres entre ellos. Cada respuesta previa aporta hasta 1.200 caracteres. |
+| Generación | Hasta 400 tokens de salida. La llamada de estado al abrir Contacto solo consulta la configuración de Supabase. |
+| Historial del navegador | Hasta cinco conversaciones de 50 mensajes cada una en `localStorage`. Cada conversación y mensaje tiene un UUID y una fecha. Se depuran conversaciones tras 30 días de inactividad al leer el historial. |
+| Cuotas del servidor | Tres intentos por minuto y 12 por sesión de hasta 30 minutos. Seis intentos por minuto y 40 en 24 horas para todo el proyecto, en ventanas móviles. |
+
+El visitante puede abrir una conversación anterior, empezar otra o eliminar el historial local. El chat avisa de que envía la consulta y el contexto reciente al proveedor. La validación en navegador y servidor bloquea patrones de correo, teléfono, identificadores privados y credenciales. OpenAI modera los mensajes de entrada y la respuesta antes de mostrarla. La petición a Responses usa `store: false` para desactivar su almacenamiento de estado. Revisa por separado la retención aplicable al proyecto de API. [Moderación de OpenAI](https://developers.openai.com/api/docs/guides/moderation) · [Controles de datos](https://developers.openai.com/api/docs/guides/your-data)
+
+La Edge Function comprueba los orígenes de GitHub Pages, `localhost:5173` y `127.0.0.1:5173`. Turnstile valida un desafío y el servidor emite una sesión firmada que el navegador conserva en memoria. La migración `20261202000000_limites_chat_ti.sql` registra solamente UUID técnicos y la hora de la reserva en un esquema privado. Un bloqueo transaccional de PostgreSQL coordina las cuotas y evita reservar dos veces la misma petición entre instancias de la función. Los errores son genéricos para el visitante y las reservas de más de 24 horas se depuran al recibir nuevas peticiones válidas. El formulario y el seguimiento utilizan su propia verificación de correo. [Validación de Turnstile](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/)
+
+### Habilitar el chat
+
+1. El responsable del proyecto debe confirmar el acceso autorizado a OpenAI, los requisitos de edad y tratamiento de datos del público previsto, y el consentimiento del representante cuando corresponda. Usa el correo oficial para atender reportes de respuestas. Para datos personales de menores de 13 años o de la edad aplicable de consentimiento digital, la guía del proveedor indica implementar Zero Data Retention antes de procesarlos. [Guía para aplicaciones usadas por menores](https://developers.openai.com/api/docs/guides/safety-checks/under-18-api-guidance) · [Acuerdo de servicios de OpenAI](https://openai.com/policies/services-agreement/)
+2. Crea un widget **Managed** de Cloudflare Turnstile para `gabimaru23-a.github.io`. Para una demostración local, usa una configuración de desarrollo del widget con el dominio correspondiente. [Widgets de Turnstile](https://developers.cloudflare.com/turnstile/concepts/widget/) · [Configuración de desarrollo](https://developers.cloudflare.com/turnstile/troubleshooting/testing/)
+3. En **Supabase → Edge Functions → Secrets**, guarda las variables de la tabla. El frontend usa las variables públicas `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` ya configuradas para Supabase.
+
+| Variable de Supabase | Valor |
+| --- | --- |
+| `OPENAI_API_KEY` | Clave privada del proyecto de API autorizado. |
+| `OPENAI_MODEL` | `gpt-5.4-mini-2026-03-17` o el identificador de un modelo de texto compatible con Responses y disponible en la cuenta. |
+| `CHAT_AI_PROVIDER` | Opcional. El adaptador disponible y predeterminado es `openai`. |
+| `CHAT_TURNSTILE_SITE_KEY` | Identificador público del widget, entregado por el endpoint de estado. |
+| `CHAT_TURNSTILE_SECRET_KEY` | Clave privada del widget. |
+| `CHAT_PUBLIC_ENABLED` | `true` una vez confirmadas las autorizaciones y el tratamiento aplicable. Si falta este ajuste o alguna credencial requerida, la interfaz indica que la activación está pendiente. |
+
+Con la configuración autorizada, abre Contacto y activa el chat. Envía «Necesito desarrollar un sistema de inventarios», «Quiero utilizar React» y «¿Qué base de datos sería compatible con ese proyecto?». Comprueba que la tercera respuesta se refiera al inventario y al uso de React. Recarga para comprobar que el historial permanece disponible en el navegador.
+
 ## Estructura y manejo de datos
 
 | Ubicación | Contenido |
 | --- | --- |
 | `src/pages/` | Las cinco vistas de la aplicación. |
-| `src/components/` | Navegación, encabezados, filtros, tarjetas, paginación y panel lateral. |
+| `src/components/` | Navegación, encabezados, filtros, tarjetas, paginación, panel lateral y chat. |
 | `src/context/PortfolioContext.jsx` | Carga asíncrona del catálogo con `fetch`, cancelación al desmontar y recuperación ante errores. |
 | `src/data/site.js` | Configuración pública y contenido del perfil, la formación, la experiencia y los testimonios. |
 | `src/utils/logic.js` | Funciones compartidas de filtrado, paginación y validación. |
-| `supabase/` | Migraciones, permisos, validación y funciones de registro, seguimiento y envío servidor a servidor. |
+| `supabase/` | Migraciones, permisos, validación y funciones de chat, registro, seguimiento y envío servidor a servidor. |
 | `src/style.css` | Identidad visual, foco visible y diseños adaptables. |
 | `public/` | Catálogo JSON, fotografías, ilustraciones e iconos locales. |
 | `tests/` | Pruebas de estructura y lógica con el ejecutor de Node.js. |
@@ -151,13 +188,13 @@ Inicio y Proyectos consumen el mismo `public/data/proyectos.json` mediante `useC
 
 ## Pruebas automatizadas
 
-`npm test` comprueba rutas, catálogo, validación, migraciones y la firma de Cron con PostgreSQL local mediante PGlite. Las pruebas de registro, consulta y despacho usan identidades simuladas y un transporte de correo interceptado.
+`npm test` comprueba rutas, catálogo, validación, migraciones y la firma de Cron con PostgreSQL local mediante PGlite. También verifica el contexto, la moderación, los errores, la persistencia y los límites del chat con dobles del proveedor. Las pruebas de registro, consulta y despacho usan identidades simuladas y un transporte de correo interceptado.
 
-Los recorridos de navegador usan Playwright y arrancan Vite en `127.0.0.1:4175`.
+Los recorridos de navegador usan Playwright con Vite en `127.0.0.1:4175` y una compilación de GitHub Pages en `127.0.0.1:4176/TechPortfolio/`.
 
 ```bash
 npx playwright install chromium
 npm run test:e2e
 ```
 
-Si ya tienes Chrome o Edge instalado, puedes ejecutar la suite con `PLAYWRIGHT_CHANNEL` configurado como `chrome` o `msedge`, respectivamente. La suite cubre navegación, catálogo, verificación por correo, registro, consulta de estado y menú móvil. Simula Supabase y bloquea las conexiones externas. Los resultados y las trazas de fallos se guardan en `test-results/`.
+Si ya tienes Chrome o Edge instalado, puedes ejecutar la suite con `PLAYWRIGHT_CHANNEL` configurado como `chrome` o `msedge`, respectivamente. La suite cubre navegación, catálogo, verificación por correo, registro, seguimiento, historial, reintentos y uso móvil del chat sobre la compilación de Pages. Simula Supabase y Turnstile y bloquea las conexiones externas. Los resultados y las trazas de fallos se guardan en `test-results/`.
