@@ -1,9 +1,11 @@
 import { FileText, Layers, LifeBuoy, Monitor } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import CarruselPropuesta from '../components/CarruselPropuesta.jsx';
 import PageHeading from '../components/PageHeading.jsx';
 import { propuestaDeValor, soluciones } from '../data/portafolio.js';
 
 const iconosSoluciones = { web: Monitor, informacion: Layers, documentacion: FileText, soporte: LifeBuoy };
+const diapositivas = soluciones.map(solucion => ({ ...solucion, icono: iconosSoluciones[solucion.id] }));
 
 const etapas = [
   { titulo: 'Identificación de necesidades', texto: 'Definir qué debe resolver la herramienta, quién la usará y qué condiciones debe cumplir.' },
@@ -24,18 +26,7 @@ export default function Propuesta() {
         <div className="section-row">
           <h2 id="soluciones-titulo">Soluciones tecnológicas</h2>
         </div>
-        <div className="stack-grid solution-grid">
-          {soluciones.map(({ id, titulo, texto }) => {
-            const Icono = iconosSoluciones[id];
-            return (
-              <article className="card stack-card solution-card" key={id}>
-                <span className="tile-icon" aria-hidden="true"><Icono size={24} /></span>
-                <h3>{titulo}</h3>
-                <p>{texto}</p>
-              </article>
-            );
-          })}
-        </div>
+        <CarruselPropuesta diapositivas={diapositivas} tituloId="soluciones-titulo" />
       </section>
 
       <section className="value-process" aria-labelledby="metodologia-titulo">

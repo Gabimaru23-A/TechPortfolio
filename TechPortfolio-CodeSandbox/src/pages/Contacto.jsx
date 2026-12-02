@@ -4,7 +4,7 @@ import ChatAsistente from '../components/ChatAsistente.jsx';
 import PageHeading from '../components/PageHeading.jsx';
 import SeguimientoSolicitud from '../components/SeguimientoSolicitud.jsx';
 import VerificacionCorreo from '../components/VerificacionCorreo.jsx';
-import { contactoOficial, testimonios } from '../data/site.js';
+import { avisosDemostracion, contactoOficial, testimonios } from '../data/site.js';
 import { validarContacto } from '../utils/logic.js';
 import { normalizarCorreo, uuidV4 } from '../../supabase/functions/_shared/validar-contacto.mjs';
 import { eliminarBorrador } from '../utils/borradorContacto.js';
@@ -207,7 +207,7 @@ export default function Contacto({ retorno, alCompletarRetorno }) {
       <section aria-labelledby="testimonios-titulo">
         <div className="timeline-heading">
           <h2 id="testimonios-titulo">Testimonios</h2>
-          <p>Comentarios ficticios que ilustran el uso del portafolio.</p>
+          {avisosDemostracion.testimonios && <p>{avisosDemostracion.testimonios}</p>}
         </div>
         <div className="testimonial-grid">
           {testimonios.map(persona => (

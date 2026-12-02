@@ -48,10 +48,14 @@ npm run preview -- --mode github-pages
 | Inicio | `#/` | Presentación, tres elementos de biografía, competencias y tres destacados del catálogo. |
 | Proyectos | `#/proyectos` | Doce fichas, filtros combinables de categoría y tecnología, diez fichas por página, detalle lateral y reintento de carga. |
 | Tecnologías | `#/tecnologias` | Uso de React, JavaScript y CSS, herramientas de IA, formación de ejemplo y tres experiencias ficticias. |
-| Propuesta de valor | `#/propuesta` | Soluciones tecnológicas, proceso de trabajo y enlace al formulario. |
+| Propuesta de valor | `#/propuesta` | Carrusel de cuatro soluciones tecnológicas, sección de enfoque profesional y enlace al formulario. |
 | Contacto | `#/contacto` | TechPortfolio AI, registro, verificación por correo, seguimiento y cinco testimonios ficticios. |
 
 El parámetro `proyecto` permite enlazar directamente a una ficha, por ejemplo `#/proyectos?proyecto=TP-003`. El diálogo se puede cerrar con su botón, con Escape o pulsando fuera del panel. Al cerrar, el foco vuelve al botón de la ficha cuando está disponible.
+
+El carrusel de Propuesta de valor reutiliza las soluciones de `src/data/portafolio.js`. Puedes avanzar con los botones o las flechas, elegir un indicador y usar Inicio o Fin para ir a la primera o última diapositiva. El cambio de diapositiva conserva el foco y respeta la preferencia de movimiento reducido.
+
+En `src/data/site.js` se editan el perfil, los tres elementos de biografía, la trayectoria y los testimonios. `avisosDemostracion` reúne las leyendas visibles de cada sección. Conserva esas leyendas para los ejemplos y ajusta la correspondiente cuando sustituyas una sección por datos académicos autorizados. El segundo enlace social requiere una URL de LinkedIn autorizada en `VITE_LINKEDIN_URL`.
 
 ## Configuración de enlaces y contacto
 
@@ -128,6 +132,12 @@ limit 10;
 
 Desde **Table Editor → public → solicitudes**, el equipo autorizado puede cambiar `estado` a `recibida`, `en_revision`, `en_progreso`, `resuelta` o `cerrada`. El trabajo reserva y procesa un aviso por ejecución. La cola registra `enviada_en` cuando EmailJS lo acepta. Los rechazos explícitos se reintentan hasta seis intentos. Si la entrega es indeterminada o hay una reserva interrumpida, confirma el resultado en **EmailJS → Email History** antes de liberar la reserva o volver a programar el aviso desde **Supabase → Table Editor → notificaciones_solicitud**.
 
+### Recuperar el token del despachador
+
+Si Cron indica «Falta el token del despachador en Vault», restaura `techportfolio_notificaciones_job_token` con el valor original de `NOTIFICACIONES_JOB_TOKEN`, si el administrador lo conserva. La lista de secretos de Edge Functions permite comprobar su huella. [Secretos de Edge Functions](https://supabase.com/docs/guides/functions/secrets) · [Vault](https://supabase.com/docs/guides/database/vault)
+
+Cuando haga falta una rotación autorizada, pausa `techportfolio-notificaciones`, genera un valor de 32 bytes aleatorios en un gestor seguro y guarda el mismo valor en los dos paneles de Supabase. Reactiva el trabajo y confirma una ejecución exitosa y una respuesta HTTP `200` del despachador. Con la cola vacía, `procesadas: 0` verifica el despacho autenticado. La entrega se verifica con una solicitud de prueba y una dirección autorizada.
+
 ### Prueba de extremo a extremo
 
 1. Usa en Contacto una dirección propia distinta del correo en CC, confirma el enlace recibido y pulsa **Enviar solicitud**. Compara el UUID de pantalla con `codigo` en **Supabase → Table Editor → solicitudes** y con el código en las dos bandejas.
@@ -175,7 +185,8 @@ Con la configuración autorizada, abre Contacto y activa el chat. Envía «Neces
 | `src/pages/` | Las cinco vistas de la aplicación. |
 | `src/components/` | Navegación, encabezados, filtros, tarjetas, paginación, panel lateral y chat. |
 | `src/context/PortfolioContext.jsx` | Carga asíncrona del catálogo con `fetch`, cancelación al desmontar y recuperación ante errores. |
-| `src/data/site.js` | Configuración pública y contenido del perfil, la formación, la experiencia y los testimonios. |
+| `src/data/site.js` | Perfil, formación, experiencia, testimonios, leyendas de demostración y enlaces sociales. |
+| `src/data/portafolio.js` | Datos públicos de contacto, tecnologías y soluciones que reutilizan el carrusel y la Edge Function del chat. |
 | `src/utils/logic.js` | Funciones compartidas de filtrado, paginación y validación. |
 | `supabase/` | Migraciones, permisos, validación y funciones de chat, registro, seguimiento y envío servidor a servidor. |
 | `src/style.css` | Identidad visual, foco visible y diseños adaptables. |
@@ -197,4 +208,4 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Si ya tienes Chrome o Edge instalado, puedes ejecutar la suite con `PLAYWRIGHT_CHANNEL` configurado como `chrome` o `msedge`, respectivamente. La suite cubre navegación, catálogo, verificación por correo, registro, seguimiento, historial, reintentos y uso móvil del chat sobre la compilación de Pages. Simula Supabase y Turnstile y bloquea las conexiones externas. Los resultados y las trazas de fallos se guardan en `test-results/`.
+Si ya tienes Chrome o Edge instalado, puedes ejecutar la suite con `PLAYWRIGHT_CHANNEL` configurado como `chrome` o `msedge`, respectivamente. La suite cubre navegación, catálogo, carrusel con teclado y tacto, verificación por correo, registro, seguimiento, historial, reintentos y uso móvil del chat sobre la compilación de Pages. Simula Supabase y Turnstile y bloquea las conexiones externas. Los resultados y las trazas de fallos se guardan en `test-results/`.

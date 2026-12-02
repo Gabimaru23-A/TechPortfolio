@@ -1,6 +1,6 @@
 import { BookOpen, BriefcaseBusiness, CodeXml, MessageSquareText } from 'lucide-react';
 import PageHeading from '../components/PageHeading.jsx';
-import { experiencias, herramientasIA, perfil, tecnologias } from '../data/site.js';
+import { avisosDemostracion, experiencias, herramientasIA, perfil, tecnologias } from '../data/site.js';
 
 const iconosIA = { ChatGPT: MessageSquareText, Codex: CodeXml };
 
@@ -8,7 +8,7 @@ export default function Tecnologias() {
   return (
     <section className="container section page technology-page">
       <PageHeading label="COMPETENCIAS" title="Stack tecnológico y" emphasis="formación">
-        Decisiones de desarrollo de TechPortfolio y trayectoria del perfil de demostración.
+        Decisiones de desarrollo de TechPortfolio, formación y trayectoria.
       </PageHeading>
 
       <section aria-labelledby="titulo-stack">
@@ -31,7 +31,7 @@ export default function Tecnologias() {
       <div className="two-columns">
         <section className="technology-study" aria-labelledby="titulo-estudios">
           <h2 id="titulo-estudios">Formación académica</h2>
-          <p className="example-note">Formación ficticia del perfil de demostración.</p>
+          {avisosDemostracion.formacion && <p className="example-note">{avisosDemostracion.formacion}</p>}
           <div className="info-line">
             <BookOpen size={24} aria-hidden="true" />
             <div>
@@ -60,7 +60,7 @@ export default function Tecnologias() {
       <section aria-labelledby="experiencia-titulo">
         <div className="timeline-heading">
           <h2 id="experiencia-titulo">Experiencias laborales</h2>
-          <p>Trayectoria ficticia del perfil de demostración.</p>
+          {avisosDemostracion.experiencias && <p>{avisosDemostracion.experiencias}</p>}
         </div>
         <ol className="timeline" role="list">
           {experiencias.map(({ id, cargo, empresa, periodo, descripcion }) => (

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { SocialLinks } from '../components/Layout.jsx';
 import { usePortfolio } from '../context/PortfolioContext.jsx';
-import { biografia, contactoOficial, perfil, tecnologias } from '../data/site.js';
+import { avisosDemostracion, biografia, contactoOficial, perfil, tecnologias } from '../data/site.js';
 
 const destacados = ['TP-001', 'TP-003', 'TP-006'];
 const base = import.meta.env.BASE_URL;
@@ -67,13 +67,14 @@ export default function Inicio() {
         </div>
       </section>
 
-      <section className="band" aria-labelledby="titulo-biografia">
+      <section className="band" aria-labelledby="titulo-biografia"
+        aria-describedby={avisosDemostracion.perfil ? 'aviso-perfil' : undefined}>
         <div className="container section bio-section">
           <h2 id="titulo-biografia">Perfil y biografía</h2>
           <div className="bio-grid">
             <article className="card bio-profile">
               <img className="avatar-image" src={`${base}${perfil.avatar}`} alt="" width="66" height="66" loading="lazy" />
-              <p className="eyebrow">Perfil ficticio</p>
+              {avisosDemostracion.perfil && <p id="aviso-perfil" className="eyebrow">{avisosDemostracion.perfil}</p>}
               <h3>{perfil.nombre}</h3>
               <p>{perfil.rol}</p>
               <p>{perfil.biografia}</p>

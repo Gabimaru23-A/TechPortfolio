@@ -1,6 +1,13 @@
 // Contenido del perfil de demostración y enlaces públicos.
 export { contactoOficial, tecnologias } from './portafolio.js';
 
+export const avisosDemostracion = {
+  perfil: 'Perfil ficticio',
+  formacion: 'Formación ficticia del perfil de demostración.',
+  experiencias: 'Trayectoria ficticia del perfil de demostración.',
+  testimonios: 'Comentarios ficticios que ilustran el uso del portafolio.'
+};
+
 function enlaceLinkedIn(valor) {
   if (!valor) return '';
 

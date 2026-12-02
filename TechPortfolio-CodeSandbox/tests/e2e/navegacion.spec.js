@@ -16,6 +16,37 @@ async function comprobarVista(page, ruta) {
   await expect(page.getByRole('heading', { name: titulo, level: 1 })).toBeVisible();
 }
 
+test('muestra el banner, los datos de demostración y el contenido académico de las vistas', async ({ page }) => {
+  await page.goto('/#/');
+  await expect(page.getByRole('banner')).toBeVisible();
+  const portada = page.getByRole('region', { name: /Interfaces para resolver/ });
+  await expect(portada.getByRole('img', { name: /Computador/ })).toBeVisible();
+  await expect(portada.getByRole('link')).toHaveCount(2);
+  const perfil = page.getByRole('region', { name: 'Perfil y biografía' });
+  await expect(perfil.getByText('Perfil ficticio')).toBeVisible();
+  await expect(perfil).toHaveAccessibleDescription('Perfil ficticio');
+  await expect(perfil.locator('.biography-items article')).toHaveCount(3);
+
+  await page.goto('/#/tecnologias');
+  const stack = page.getByRole('region', { name: 'Tecnologías del portafolio' });
+  await expect(stack.getByRole('article')).toHaveCount(3);
+  for (const imagen of await stack.locator('article img').all()) {
+    await expect(imagen).toBeVisible();
+    await expect.poll(() => imagen.evaluate(elemento => elemento.naturalWidth)).toBeGreaterThan(0);
+  }
+  await expect(page.getByRole('heading', { name: 'ChatGPT', level: 3 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Codex', level: 3 })).toBeVisible();
+  await expect(page.getByText(/Formación ficticia/)).toBeVisible();
+  const trayectoria = page.getByRole('region', { name: 'Experiencias laborales' });
+  await expect(trayectoria.getByText(/Trayectoria ficticia/)).toBeVisible();
+  await expect(trayectoria.getByRole('listitem')).toHaveCount(3);
+
+  await page.goto('/#/contacto');
+  const testimonios = page.getByRole('region', { name: 'Testimonios' });
+  await expect(testimonios.getByText(/Comentarios ficticios/)).toBeVisible();
+  await expect(testimonios.getByRole('figure')).toHaveCount(5);
+});
+
 test('navbar, pie de página, marcas e historial navegan a las vistas indicadas', async ({ page }) => {
   await page.goto('/#/');
   const navbar = page.getByRole('navigation', { name: 'Navegación principal' });
