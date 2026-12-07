@@ -162,7 +162,7 @@ test('registro y entrega usan PostgreSQL real, verifican al titular y protegen l
       }
     });
 
-  const datos = { accion: 'crear', id: randomUUID(), nombre: 'Café', apellidos: 'Muñoz', correo,
+  const datos = { accion: 'crear', id: randomUUID(), nombre: 'Café de Bogotá', apellidos: 'Muñoz de León', correo,
     telefono: '2025550123', descripcion: 'Validación de registro.', empresa: '', estado: 'resuelta', codigo: randomUUID() };
   assert.equal((await call(datos)).status, 401);
   assert.equal((await call(datos, 'fraudulent.jwt.token')).status, 401);

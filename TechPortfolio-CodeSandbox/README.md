@@ -140,8 +140,9 @@ Cuando haga falta una rotación autorizada, pausa `techportfolio-notificaciones`
 
 ### Prueba de extremo a extremo
 
-1. Usa en Contacto una dirección propia distinta del correo en CC, confirma el enlace recibido y pulsa **Enviar solicitud**. Compara el UUID de pantalla con `codigo` en **Supabase → Table Editor → solicitudes** y con el código en las dos bandejas.
-2. Cambia `estado` a `en_revision` en Supabase, revisa `enviada_en` y comprueba que el aviso muestre el mismo UUID y el estado nuevo. Repite la consulta con el correo titular y comprueba que otro correo verificado reciba el mismo resultado que un código desconocido.
+1. Registra desde Contacto una solicitud identificada como prueba, con datos ficticios y una dirección de pruebas autorizada. Confirma el enlace y comprueba que el formulario conserva los datos. Compara el UUID de pantalla con `codigo` en **Supabase → Table Editor → solicitudes**.
+2. Consulta el UUID con el titular. Comprueba que un código inexistente y la consulta del UUID con otra identidad de pruebas devuelvan el mismo resultado. Actualiza a `en_revision` únicamente la solicitud de prueba y verifica el estado en Contacto.
+3. Comprueba que la cola contiene una confirmación y un aviso de cambio de estado para la solicitud. `enviada_en` indica que EmailJS aceptó el envío. Para verificar la recepción, abre el buzón autorizado y comprueba el UUID y la copia al correo oficial.
 
 ## TechPortfolio AI
 
@@ -208,4 +209,4 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Si ya tienes Chrome o Edge instalado, puedes ejecutar la suite con `PLAYWRIGHT_CHANNEL` configurado como `chrome` o `msedge`, respectivamente. La suite cubre navegación, catálogo, carrusel con teclado y tacto, verificación por correo, registro, seguimiento, historial, reintentos y uso móvil del chat sobre la compilación de Pages. Simula Supabase y Turnstile y bloquea las conexiones externas. Los resultados y las trazas de fallos se guardan en `test-results/`.
+Si ya tienes Chrome o Edge instalado, puedes ejecutar la suite con `PLAYWRIGHT_CHANNEL` configurado como `chrome` o `msedge`, respectivamente. La suite cubre navegación, catálogo, carrusel con teclado y tacto, verificación por correo, registro, seguimiento, historial, reintentos y uso móvil del chat sobre la compilación de Pages. También recorre las cinco vistas a 375, 768, 1024 y 1440 píxeles para detectar desbordamientos. Simula Supabase y Turnstile y bloquea las conexiones externas. Los resultados y las trazas de fallos se guardan en `test-results/`.
