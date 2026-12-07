@@ -11,8 +11,11 @@ const salidaPages = 'node_modules/.cache/techportfolio-pages';
 
 export default defineConfig({
   testDir: './tests/e2e',
+  outputDir: 'test-results',
   workers: 1,
-  reporter: 'list',
+  reporter: process.env.CI
+    ? [['list'], ['html', { outputFolder: 'playwright-report', open: 'never' }]]
+    : 'list',
   use: {
     baseURL,
     channel: process.env.PLAYWRIGHT_CHANNEL || undefined,
