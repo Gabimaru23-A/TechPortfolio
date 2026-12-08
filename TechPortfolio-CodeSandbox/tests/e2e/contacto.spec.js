@@ -10,7 +10,6 @@ const valores = {
   Apellidos: 'Muñoz',
   'Correo electrónico': correo,
   Teléfono: '2025550148',
-  'Empresa (opcional)': '',
   'Descripción del proyecto': 'Consulta sobre el catálogo.\nSegunda línea.'
 };
 const confirmado = 'Correo confirmado correctamente. Ya puedes enviar tu solicitud.';
@@ -135,21 +134,44 @@ test('valida los campos y enfoca el primer valor inválido', async ({ page, cont
     await expect(campo).toHaveAccessibleDescription(mensaje);
   }
   await expect(formulario.getByLabel('Nombre', { exact: true })).toBeFocused();
-  await expect(formulario.getByLabel('Empresa (opcional)', { exact: true })).not.toHaveAttribute('required', '');
+  await expect(formulario.locator('input, textarea')).toHaveCount(5);
+  await expect(formulario.locator('input:required, textarea:required')).toHaveCount(5);
   await expect(formulario.getByRole('status')).toContainText('Revisa los campos');
 
-  await rellenar(formulario, {
-    ...valores, Nombre: 'Nombre123', Apellidos: 'Á'.repeat(21),
-    'Correo electrónico': 'correo-inválido', Teléfono: '202-555-0148'
-  });
+  await rellenar(formulario, { ...valores, Nombre: 'Ana ', 'Correo electrónico': 'correo-inválido' });
   await enviar(formulario).click();
-  await expect(formulario.getByLabel('Nombre', { exact: true })).toHaveAccessibleDescription('Usa hasta 20 letras. Separa los nombres con un espacio.');
-  await expect(formulario.getByLabel('Apellidos', { exact: true })).toHaveAttribute('aria-invalid', 'true');
+  await expect(formulario.getByLabel('Nombre', { exact: true })).toHaveAccessibleDescription('Usa solo letras, hasta 20 caracteres. Separa los nombres con un espacio.');
   await expect(formulario.getByLabel('Correo electrónico', { exact: true })).toHaveAccessibleDescription('Escribe un correo con formato válido.');
-  await expect(formulario.getByLabel('Teléfono', { exact: true })).toHaveAccessibleDescription('Usa solo números, sin espacios ni símbolos.');
   await expect(formulario.getByRole('button', { name: 'Confirmar mi correo' })).toBeDisabled();
   expect(registros).toHaveLength(0);
   expect(auth).toHaveLength(0);
+});
+
+test('nombre y apellidos solo reciben letras y el teléfono solo números', async ({ page, context, baseURL }) => {
+  await simularSupabase(context, baseURL);
+  await page.goto('/#/contacto');
+  const formulario = solicitud(page);
+  const nombre = formulario.getByLabel('Nombre', { exact: true });
+  const apellidos = formulario.getByLabel('Apellidos', { exact: true });
+  const telefono = formulario.getByLabel('Teléfono', { exact: true });
+  await nombre.pressSequentially('José3 Ángel!');
+  await expect(nombre).toHaveValue('José Ángel');
+  await apellidos.pressSequentially('ñ'.repeat(25));
+  await expect(apellidos).toHaveValue('ñ'.repeat(20));
+  await telefono.pressSequentially('310-abc 5551234');
+  await expect(telefono).toHaveValue('3105551234');
+
+  // Tecla muerta: el acento aparece solo antes de combinarse con la vocal.
+  await nombre.fill('');
+  await nombre.focus();
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('Input.imeSetComposition', { text: '´', selectionStart: 1, selectionEnd: 1 });
+  await expect(nombre).toHaveValue('´');
+  await cdp.send('Input.insertText', { text: 'Á' });
+  await expect(nombre).toHaveValue('Á');
+  await cdp.send('Input.imeSetComposition', { text: '´', selectionStart: 1, selectionEnd: 1 });
+  await cdp.send('Input.insertText', { text: '´' });
+  await expect(nombre).toHaveValue('Á');
 });
 
 test('confirma en otra pestaña, recupera el borrador y requiere un envío explícito al correo confirmado', async ({ page, context, baseURL }) => {
@@ -192,7 +214,7 @@ test('confirma en otra pestaña, recupera el borrador y requiere un envío expl�
   expect(registros).toHaveLength(0);
   await entradaCorreo.fill(correo);
   await enviar(recuperado).click();
-  await expect(recuperado.getByRole('status')).toContainText('Solicitud registrada.');
+  await expect(recuperado.getByRole('status')).toContainText('¡Gracias por contactarnos!');
   await expect(recuperado.getByRole('status')).toContainText(codigo);
   expect(auth.map(r => r.ruta)).toEqual(['/auth/v1/otp', '/auth/v1/verify']);
   expect(registros).toEqual([{
@@ -200,7 +222,7 @@ test('confirma en otra pestaña, recupera el borrador y requiere un envío expl�
     datos: {
       accion: 'crear', id: expect.stringMatching(/^[0-9a-f-]{36}$/),
       nombre: valores.Nombre, apellidos: valores.Apellidos, correo,
-      telefono: valores.Teléfono, empresa: '', descripcion: valores['Descripción del proyecto']
+      telefono: valores.Teléfono, descripcion: valores['Descripción del proyecto']
     }
   }]);
   expect(correosDirectos).toHaveLength(0);
@@ -455,14 +477,13 @@ test.describe('contacto móvil', () => {
     const { registros, correosDirectos, enlaceDe } = await simularSupabase(context, baseURL);
     await page.goto('/#/contacto');
     const formulario = solicitud(page);
-    await rellenar(formulario, { ...valores, 'Empresa (opcional)': 'Entidad de ejemplo' });
+    await rellenar(formulario, valores);
     await solicitarEnlace(formulario);
     await abrirEnlace(page, enlaceDe(correo));
     await enviar(formulario).tap();
     await expect(formulario.getByRole('status')).toContainText(codigo);
     expect(context.pages()).toHaveLength(1);
     expect(registros).toHaveLength(1);
-    expect(registros[0].datos.empresa).toBe('Entidad de ejemplo');
     expect(correosDirectos).toHaveLength(0);
   });
 });

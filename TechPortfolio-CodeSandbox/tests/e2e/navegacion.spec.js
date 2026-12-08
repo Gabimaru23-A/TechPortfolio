@@ -8,6 +8,7 @@ const rutas = [
   ['Contacto', '#/contacto', 'Contacto con TechPortfolio']
 ];
 const repositorio = 'https://github.com/Gabimaru23-A/TechPortfolio';
+const linkedin = 'https://www.linkedin.com/in/deiby-rodr%C3%ADguez-011baa454';
 const correoOficial = 'techportafolio1@gmail.com';
 
 async function comprobarVista(page, ruta) {
@@ -16,15 +17,15 @@ async function comprobarVista(page, ruta) {
   await expect(page.getByRole('heading', { name: titulo, level: 1 })).toBeVisible();
 }
 
-test('muestra el banner, los datos de demostración y el contenido académico de las vistas', async ({ page }) => {
+test('muestra el banner, el perfil, los avisos de ejemplo y el contenido académico de las vistas', async ({ page }) => {
   await page.goto('/#/');
   await expect(page.getByRole('banner')).toBeVisible();
   const portada = page.getByRole('region', { name: /Interfaces para resolver/ });
   await expect(portada.getByRole('img', { name: /Computador/ })).toBeVisible();
   await expect(portada.getByRole('link')).toHaveCount(2);
   const perfil = page.getByRole('region', { name: 'Perfil y biografía' });
-  await expect(perfil.getByText('Perfil ficticio')).toBeVisible();
-  await expect(perfil).toHaveAccessibleDescription('Perfil ficticio');
+  await expect(perfil.getByRole('heading', { name: 'Deiby Rodríguez', level: 3 })).toBeVisible();
+  await expect(perfil.getByText(/ficticio/)).toHaveCount(0);
   await expect(perfil.locator('.biography-items article')).toHaveCount(3);
 
   await page.goto('/#/tecnologias');
@@ -36,7 +37,9 @@ test('muestra el banner, los datos de demostración y el contenido académico de
   }
   await expect(page.getByRole('heading', { name: 'ChatGPT', level: 3 })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Codex', level: 3 })).toBeVisible();
-  await expect(page.getByText(/Formación ficticia/)).toBeVisible();
+  const formacion = page.getByRole('region', { name: 'Formación académica' });
+  await expect(formacion.getByRole('heading', { name: 'Tecnología en Sistemas de Información' })).toBeVisible();
+  await expect(formacion.getByText(/ficticia/)).toHaveCount(0);
   const trayectoria = page.getByRole('region', { name: 'Experiencias laborales' });
   await expect(trayectoria.getByText(/Trayectoria ficticia/)).toBeVisible();
   await expect(trayectoria.getByRole('listitem')).toHaveCount(3);
@@ -131,7 +134,7 @@ test('el enlace para saltar al contenido funciona por teclado y muestra el foco'
   await expect(page.getByRole('link', { name: 'Ver proyectos', exact: true })).toBeFocused();
 });
 
-test('los enlaces externos apuntan al repositorio o al correo oficial', async ({ page, context }) => {
+test('los enlaces externos apuntan al repositorio, a LinkedIn o al correo oficial', async ({ page, context }) => {
   await context.route(repositorio, route => route.fulfill({ body: 'Destino GitHub interceptado' }));
   await page.goto('/#/');
   const enlacesGithub = page.getByRole('link', { name: 'GitHub', exact: true });
@@ -145,8 +148,11 @@ test('los enlaces externos apuntan al repositorio o al correo oficial', async ({
     await expect(pestaña).toHaveURL(repositorio);
     await pestaña.close();
   }
-  await expect(page.getByRole('link', { name: 'LinkedIn', exact: true })).toHaveCount(0);
-  await expect(page.getByText('LinkedIn sin configurar', { exact: true })).toHaveCount(2);
+  const enlacesLinkedIn = page.getByRole('link', { name: 'LinkedIn', exact: true });
+  await expect(enlacesLinkedIn).toHaveCount(2);
+  for (const enlace of await enlacesLinkedIn.all()) {
+    await expect(enlace).toHaveAttribute('href', linkedin);
+  }
 
   await page.goto('/#/proyectos?proyecto=TP-001');
   const nueva = page.waitForEvent('popup');

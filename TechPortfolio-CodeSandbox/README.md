@@ -1,6 +1,6 @@
 # TechPortfolio
 
-Portafolio web de soluciones TI desarrollado con React, JavaScript, Vite y CSS. Presenta un perfil de demostración, un catálogo de doce proyectos, un asistente de IA y un formulario de solicitudes con Supabase y EmailJS.
+Portafolio web de soluciones TI desarrollado con React, JavaScript, Vite y CSS. Presenta el perfil de su autor, un catálogo de doce proyectos, un asistente de IA y un formulario de solicitudes con Supabase y EmailJS.
 
 ## Instalación y ejecución
 
@@ -39,7 +39,7 @@ npm run preview -- --mode github-pages
 ```
 
 - En **Settings → Pages → Build and deployment → Source**, GitHub Pages usa **GitHub Actions**. [Ajustes de Pages](https://github.com/Gabimaru23-A/TechPortfolio/settings/pages)
-- Tras activar Supabase, añade `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` en **Settings → Secrets and variables → Actions → Variables → Repository variables**. Si ambas están vacías, Contacto ofrece el correo oficial y deshabilita el registro hasta que el backend esté disponible. Para mostrar LinkedIn, agrega `VITE_LINKEDIN_URL` con la URL HTTPS de un perfil real bajo `/in/`. Aplica cambios en las variables desde **Actions → Publicar TechPortfolio en GitHub Pages → Run workflow**, seleccionando `main`. [Variables de Actions](https://github.com/Gabimaru23-A/TechPortfolio/settings/variables/actions)
+- Tras activar Supabase, añade `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` en **Settings → Secrets and variables → Actions → Variables → Repository variables**. Si ambas están vacías, Contacto ofrece el correo oficial y deshabilita el registro hasta que el backend esté disponible. Para reemplazar el perfil de LinkedIn definido en `src/data/site.js`, agrega `VITE_LINKEDIN_URL` con la URL HTTPS de otro perfil bajo `/in/`. Aplica cambios en las variables desde **Actions → Publicar TechPortfolio en GitHub Pages → Run workflow**, seleccionando `main`. [Variables de Actions](https://github.com/Gabimaru23-A/TechPortfolio/settings/variables/actions)
 
 ## Vistas
 
@@ -47,15 +47,17 @@ npm run preview -- --mode github-pages
 | --- | --- | --- |
 | Inicio | `#/` | Presentación, tres elementos de biografía, competencias y tres destacados del catálogo. |
 | Proyectos | `#/proyectos` | Doce fichas, filtros combinables de categoría y tecnología, diez fichas por página, detalle lateral y reintento de carga. |
-| Tecnologías | `#/tecnologias` | Uso de React, JavaScript y CSS, herramientas de IA, formación de ejemplo y tres experiencias ficticias. |
+| Tecnologías | `#/tecnologias` | Uso de React, JavaScript y CSS, herramientas de IA, formación académica y tres experiencias ficticias. |
 | Propuesta de valor | `#/propuesta` | Carrusel de cuatro soluciones tecnológicas, sección de enfoque profesional y enlace al formulario. |
 | Contacto | `#/contacto` | TechPortfolio AI, registro, verificación por correo, seguimiento y cinco testimonios ficticios. |
 
 El parámetro `proyecto` permite enlazar directamente a una ficha, por ejemplo `#/proyectos?proyecto=TP-003`. El diálogo se puede cerrar con su botón, con Escape o pulsando fuera del panel. Al cerrar, el foco vuelve al botón de la ficha cuando está disponible.
 
+El formulario de Contacto exige sus cinco campos: nombre, apellidos, correo, teléfono y descripción. Nombre y apellidos reciben solo letras y espacios, con un máximo de 20 caracteres, y el teléfono recibe solo números. Al registrar la solicitud se muestra un mensaje de agradecimiento con el código de seguimiento.
+
 El carrusel de Propuesta de valor reutiliza las soluciones de `src/data/portafolio.js`. Puedes avanzar con los botones o las flechas, elegir un indicador y usar Inicio o Fin para ir a la primera o última diapositiva. El cambio de diapositiva conserva el foco y respeta la preferencia de movimiento reducido.
 
-En `src/data/site.js` se editan el perfil, los tres elementos de biografía, la trayectoria y los testimonios. `avisosDemostracion` reúne las leyendas visibles de cada sección. Conserva esas leyendas para los ejemplos y ajusta la correspondiente cuando sustituyas una sección por datos académicos autorizados. El segundo enlace social requiere una URL de LinkedIn autorizada en `VITE_LINKEDIN_URL`.
+En `src/data/site.js` se editan el perfil, los tres elementos de biografía, la trayectoria y los testimonios. `avisosDemostracion` reúne las leyendas visibles de cada sección. Conserva esas leyendas para los ejemplos y ajusta la correspondiente cuando sustituyas una sección por datos reales; un aviso vacío no se muestra. Los enlaces de GitHub y LinkedIn también se definen en ese archivo.
 
 ## Configuración de enlaces y contacto
 

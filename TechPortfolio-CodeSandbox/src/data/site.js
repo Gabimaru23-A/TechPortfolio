@@ -1,10 +1,11 @@
-// Contenido del perfil de demostración y enlaces públicos.
+// Perfil, contenido de ejemplo y enlaces públicos.
 export { contactoOficial, tecnologias } from './portafolio.js';
 
+// Un aviso vacío no se muestra: el perfil y la formación son reales.
 export const avisosDemostracion = {
-  perfil: 'Perfil ficticio',
-  formacion: 'Formación ficticia del perfil de demostración.',
-  experiencias: 'Trayectoria ficticia del perfil de demostración.',
+  perfil: '',
+  formacion: '',
+  experiencias: 'Trayectoria ficticia, incluida como ejemplo.',
   testimonios: 'Comentarios ficticios que ilustran el uso del portafolio.'
 };
 
@@ -24,13 +25,13 @@ function enlaceLinkedIn(valor) {
 }
 
 export const perfil = {
-  nombre: 'Alex Rivera',
-  rol: 'Desarrollador de interfaces y soluciones TI',
+  nombre: 'Deiby Rodríguez',
+  rol: 'Estudiante de Tecnología en Sistemas de Información',
   carrera: 'Tecnología en Sistemas de Información',
   institucion: 'Institución Universitaria Antonio José Camacho',
-  biografia: 'Perfil de demostración orientado a convertir registros dispersos y procesos manuales en interfaces que faciliten el trabajo diario.',
+  biografia: 'Estudiante con interés en el desarrollo de interfaces web con React y en soluciones que faciliten el trabajo diario.',
   github: 'https://github.com/Gabimaru23-A/TechPortfolio',
-  linkedin: enlaceLinkedIn(import.meta.env?.VITE_LINKEDIN_URL),
+  linkedin: enlaceLinkedIn(import.meta.env?.VITE_LINKEDIN_URL) || 'https://www.linkedin.com/in/deiby-rodr%C3%ADguez-011baa454',
   avatar: 'images/avatar.svg'
 };
 

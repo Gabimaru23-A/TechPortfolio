@@ -34,7 +34,7 @@ test('están presentes las tres tecnologías con imagen, dos IA y tres experienc
 test('el contacto tiene cinco testimonios y las redes usan destinos verificados o configuración explícita',()=>{
   assert.ok(testimonios.length>=5);
   assert.equal(perfil.github, 'https://github.com/Gabimaru23-A/TechPortfolio');
-  assert.equal(perfil.linkedin, '');
+  assert.equal(perfil.linkedin, 'https://www.linkedin.com/in/deiby-rodr%C3%ADguez-011baa454');
   const config = readFileSync(join(root, '.env.example'), 'utf8');
   assert.match(config, /^VITE_LINKEDIN_URL=$/m);
 });

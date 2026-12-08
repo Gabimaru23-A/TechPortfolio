@@ -16,11 +16,7 @@ export function SocialLinks() {
   return (
     <div className="social">
       <a href={perfil.github} target="_blank" rel="noreferrer"><Github size={18} aria-hidden="true" /> GitHub</a>
-      {perfil.linkedin ? (
-        <a href={perfil.linkedin} target="_blank" rel="noreferrer"><Linkedin size={18} aria-hidden="true" /> LinkedIn</a>
-      ) : (
-        <span><Linkedin size={18} aria-hidden="true" /> LinkedIn sin configurar</span>
-      )}
+      <a href={perfil.linkedin} target="_blank" rel="noreferrer"><Linkedin size={18} aria-hidden="true" /> LinkedIn</a>
     </div>
   );
 }

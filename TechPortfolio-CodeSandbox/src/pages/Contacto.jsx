@@ -5,13 +5,13 @@ import PageHeading from '../components/PageHeading.jsx';
 import SeguimientoSolicitud from '../components/SeguimientoSolicitud.jsx';
 import VerificacionCorreo from '../components/VerificacionCorreo.jsx';
 import { avisosDemostracion, contactoOficial, testimonios } from '../data/site.js';
-import { validarContacto } from '../utils/logic.js';
-import { normalizarCorreo, uuidV4 } from '../../supabase/functions/_shared/validar-contacto.mjs';
+import { limpiarCampoContacto, validarContacto } from '../utils/logic.js';
+import { MAXIMO_NOMBRE, MAXIMO_TELEFONO, normalizarCorreo, uuidV4 } from '../../supabase/functions/_shared/validar-contacto.mjs';
 import { eliminarBorrador } from '../utils/borradorContacto.js';
 import { CorreoNoVerificado, registrarSolicitud, seguimientoDisponible, tokenVerificado } from '../utils/supabase.js';
 
-const inicial = { nombre: '', apellidos: '', correo: '', telefono: '', descripcion: '', empresa: '' };
-const ayudaNombre = 'Hasta 20 letras. Puedes separar nombres con un espacio.';
+const inicial = { nombre: '', apellidos: '', correo: '', telefono: '', descripcion: '' };
+const ayudaNombre = 'Solo letras, hasta 20 caracteres.';
 
 function CampoContacto({ nombre, etiqueta, valor, error, cambiar, ayuda, multilinea, ...atributos }) {
   const Entrada = multilinea ? 'textarea' : 'input';
@@ -26,6 +26,7 @@ function CampoContacto({ nombre, etiqueta, valor, error, cambiar, ayuda, multili
         name={nombre}
         value={valor}
         onChange={cambiar}
+        onCompositionEnd={cambiar}
         required
         aria-invalid={Boolean(error)}
         aria-describedby={descripcion}
@@ -88,7 +89,9 @@ export default function Contacto({ retorno, alCompletarRetorno }) {
 
   function cambiar(evento) {
     const { name, value } = evento.target;
-    setFormulario(actual => ({ ...actual, [name]: value }));
+    // Una tilde puede escribirse en dos pasos: se espera a que termine antes de limpiar el valor.
+    const valor = evento.nativeEvent.isComposing ? value : limpiarCampoContacto(name, value);
+    setFormulario(actual => ({ ...actual, [name]: valor }));
     setErrores(actual => ({ ...actual, [name]: '' }));
     setResultado(null);
   }
@@ -121,7 +124,7 @@ export default function Contacto({ retorno, alCompletarRetorno }) {
       eliminarBorrador(formulario.correo, 'solicitud').catch(() => {});
       setFormulario(inicial);
       intento.current = null;
-      setResultado({ exito: true, codigo, mensaje: 'Solicitud registrada. La confirmación por correo quedó en cola.' });
+      setResultado({ exito: true, codigo, mensaje: '¡Gracias por contactarnos! Recibimos tu solicitud y te enviaremos la confirmación por correo.' });
     } catch (error) {
       if (error instanceof CorreoNoVerificado) {
         setSesion(actual => actual?.token === token ? null : actual);
@@ -147,7 +150,7 @@ export default function Contacto({ retorno, alCompletarRetorno }) {
         <form className="card contact-form" aria-labelledby="titulo-solicitud" onSubmit={tramitarSolicitud} noValidate>
           <div className="contact-form-heading">
             <h2 id="titulo-solicitud" ref={tituloSolicitud} tabIndex={-1}>Describe tu proyecto</h2>
-            <small>Todos los campos salvo Empresa son obligatorios.</small>
+            <small>Todos los campos son obligatorios.</small>
           </div>
           {confirmando && <p role="status">Confirmando tu correo…</p>}
           {errorConfirmacion && <p className="form-warning" role="alert">{errorConfirmacion}</p>}
@@ -158,14 +161,13 @@ export default function Contacto({ retorno, alCompletarRetorno }) {
             </div>
           )}
           <div className="form-row">
-            <CampoContacto {...campo('nombre')} etiqueta="Nombre" ayuda={ayudaNombre} autoComplete="given-name" />
-            <CampoContacto {...campo('apellidos')} etiqueta="Apellidos" ayuda={ayudaNombre} autoComplete="family-name" />
+            <CampoContacto {...campo('nombre')} etiqueta="Nombre" ayuda={ayudaNombre} maxLength={MAXIMO_NOMBRE} autoComplete="given-name" />
+            <CampoContacto {...campo('apellidos')} etiqueta="Apellidos" ayuda={ayudaNombre} maxLength={MAXIMO_NOMBRE} autoComplete="family-name" />
           </div>
           <div className="form-row">
             <CampoContacto {...campo('correo')} etiqueta="Correo electrónico" type="email" autoComplete="email" />
-            <CampoContacto {...campo('telefono')} etiqueta="Teléfono" type="tel" inputMode="numeric" autoComplete="tel" />
+            <CampoContacto {...campo('telefono')} etiqueta="Teléfono" ayuda="Solo números." type="tel" inputMode="numeric" maxLength={MAXIMO_TELEFONO} autoComplete="tel" />
           </div>
-          <CampoContacto {...campo('empresa')} etiqueta="Empresa (opcional)" autoComplete="organization" required={false} />
           <CampoContacto {...campo('descripcion')} etiqueta="Descripción del proyecto" multilinea rows={5} />
           {seguimientoDisponible && (
             <VerificacionCorreo key={normalizarCorreo(formulario.correo)} correo={formulario.correo}

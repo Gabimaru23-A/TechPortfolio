@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { filtrarProyectos, paginar, validarContacto } from '../src/utils/logic.js';
+import { filtrarProyectos, limpiarCampoContacto, paginar, validarContacto } from '../src/utils/logic.js';
 
 const items = JSON.parse(readFileSync(new URL('../public/data/proyectos.json', import.meta.url), 'utf8'));
 
@@ -34,7 +34,17 @@ const contactoValido = {
   nombre: 'Ana', apellidos: 'Muñoz', correo: 'ana@empresa.com.co', telefono: '3105551234', descripcion: 'Interfaz web'
 };
 
-test('nombre y apellidos admiten tildes y ñ hasta 20 letras', () => {
+test('los campos descartan caracteres no admitidos y respetan su longitud', () => {
+  assert.equal(limpiarCampoContacto('nombre', '  José3  Ángel!'), 'José Ángel');
+  assert.equal(limpiarCampoContacto('apellidos', 'Muñoz'), 'Muñoz');
+  assert.equal(limpiarCampoContacto('apellidos', 'Á'.repeat(25)), 'Á'.repeat(20));
+  assert.equal(limpiarCampoContacto('telefono', '+57 310-555-1234 ext'), '573105551234');
+  assert.equal(limpiarCampoContacto('descripcion', 'Versión 2, ¡urgente!'), 'Versión 2, ¡urgente!');
+});
+
+test('nombre y apellidos admiten tildes y ñ hasta 20 caracteres, incluidos los espacios', () => {
+  assert.deepEqual(validarContacto({ ...contactoValido, nombre: 'A'.repeat(10) + ' ' + 'B'.repeat(9) }), {});
+  assert.ok(validarContacto({ ...contactoValido, nombre: 'A'.repeat(10) + ' ' + 'B'.repeat(10) }).nombre);
   assert.deepEqual(validarContacto({ ...contactoValido, nombre: 'A\u0301'.repeat(20) }), {});
   assert.deepEqual(validarContacto({ ...contactoValido, nombre: 'Deiby Rodríguez', apellidos: 'De León' }), {});
   assert.ok(validarContacto({ ...contactoValido, nombre: 'Á'.repeat(21) }).nombre);

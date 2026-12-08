@@ -13,7 +13,7 @@ Portafolio académico de soluciones TI desarrollado con React, JavaScript, Vite 
 | --- | --- |
 | Inicio | Presentación, biografía y proyectos destacados. |
 | Proyectos | Doce fichas, dos filtros, paginación de diez elementos y detalle lateral de ocho atributos. |
-| Tecnologías | Stack tecnológico, herramientas de IA y trayectoria de demostración. |
+| Tecnologías | Stack tecnológico, herramientas de IA, formación y trayectoria de ejemplo. |
 | Propuesta de valor | Carrusel accesible y descripción de servicios. |
 | Contacto | Asistente conversacional, historial local, verificación de correo, registro y seguimiento de solicitudes. |
 
@@ -34,7 +34,6 @@ La versión de aplicación correspondiente al commit [cca9b1d501a6](https://gith
 ## Configuración externa pendiente
 
 - El asistente requiere credenciales autorizadas de OpenAI y Turnstile y las condiciones de seguridad y consentimiento descritas en el README técnico. No se sustituye el modelo por respuestas ficticias ni se deshabilitan las protecciones.
-- La segunda red social requiere un enlace real y autorizado en `VITE_LINKEDIN_URL`.
 - La recepción de los avisos debe confirmarse en el buzón de pruebas autorizado, sin reenviar avisos ya aceptados.
 
-Las claves privadas permanecen en el servidor. Los perfiles, experiencias y testimonios de ejemplo están identificados como demostrativos.
+Las claves privadas permanecen en el servidor. Las experiencias y los testimonios de ejemplo están identificados como ficticios.

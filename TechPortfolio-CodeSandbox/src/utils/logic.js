@@ -1,6 +1,17 @@
+import { MAXIMO_NOMBRE, MAXIMO_TELEFONO } from '../../supabase/functions/_shared/validar-contacto.mjs';
+
 export { validarContacto } from '../../supabase/functions/_shared/validar-contacto.mjs';
 
 export const TAMANO_PAGINA = 10;
+
+// Descarta mientras se escribe los caracteres que el campo no admite.
+export function limpiarCampoContacto(campo, valor) {
+  if (campo === 'nombre' || campo === 'apellidos') {
+    return valor.normalize('NFC').replace(/[^\p{L}\p{M} ]/gu, '').replace(/^ +/, '').replace(/ {2,}/g, ' ').slice(0, MAXIMO_NOMBRE);
+  }
+  if (campo === 'telefono') return valor.replace(/\D/g, '').slice(0, MAXIMO_TELEFONO);
+  return valor;
+}
 
 export function filtrarProyectos(items, filtros = {cat:'Todas', tech:''}) {
   return items.filter(proyecto =>
