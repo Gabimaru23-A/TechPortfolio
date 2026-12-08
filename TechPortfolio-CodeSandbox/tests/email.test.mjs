@@ -88,7 +88,7 @@ test('el ejemplo de EmailJS cierra ambas secciones y separa la información pers
   assert.ok(detalle && seguimiento);
   assert.match(html, /\{\{codigo\}\}/);
   assert.match(html, /\{\{estado\}\}/);
-  for (const dato of ['email', 'telefono', 'empresa', 'descripcion', 'fecha']) {
+  for (const dato of ['email', 'telefono', 'descripcion', 'fecha']) {
     assert.ok(detalle.includes('{{' + dato + '}}'));
     assert.equal(seguimiento.includes('{{' + dato + '}}'), false);
   }

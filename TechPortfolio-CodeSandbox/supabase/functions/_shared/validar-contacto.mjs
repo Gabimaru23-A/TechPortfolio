@@ -5,7 +5,7 @@ const etiquetaDominioValida = /^(?!-)[\p{L}\p{M}\p{N}-]{1,63}(?<!-)$/u;
 export const MAXIMO_NOMBRE = 20;
 export const MAXIMO_TELEFONO = 32;
 
-export const uuidV4 =/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+export const uuidV4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export function normalizarCorreo(correo) {
   return correo.trim().toLowerCase();

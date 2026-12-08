@@ -42,7 +42,7 @@ export default function VerificacionCorreo({ correo, verificado, tipo, obtenerBo
     try {
       await enviarEnlaceCorreo(correo, tipo, obtenerBorrador());
       setSolicitado(true);
-      setAviso({ mensaje: 'Supabase aceptó la solicitud del enlace. Revisa tu correo, incluida la carpeta de spam. Si no llega, contacta con TechPortfolio.' });
+      setAviso({ mensaje: 'Solicitamos el envío del enlace de confirmación. Revisa tu correo, incluida la carpeta de spam. Si no llega, contacta con TechPortfolio.' });
     } catch (error) {
       setAviso({ error: true, mensaje: error.message });
     } finally {

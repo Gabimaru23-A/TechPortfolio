@@ -104,7 +104,6 @@ La solicitud se registra cuando el visitante pulsa **Enviar solicitud** después
    {{#es_confirmacion}}
    <p>Correo: {{email}}</p>
    <p>Teléfono: {{telefono}}</p>
-   <p>Empresa: {{empresa}}</p>
    <p>Descripción: {{descripcion}}</p>
    {{#fecha}}<p>Confirmación emitida el {{fecha}}.</p>{{/fecha}}
    {{/es_confirmacion}}

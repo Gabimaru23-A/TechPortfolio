@@ -103,7 +103,7 @@ async function simularSupabase(context, baseURL, responder = () => ({ json: { co
 
 async function solicitarEnlace(formulario) {
   await formulario.getByRole('button', { name: /^(Confirmar mi correo|Reenviar enlace)$/ }).click();
-  await expect(formulario.getByText('Supabase aceptó la solicitud del enlace.', { exact: false })).toBeVisible();
+  await expect(formulario.getByText('Solicitamos el envío del enlace de confirmación.', { exact: false })).toBeVisible();
 }
 
 async function abrirEnlace(page, enlace) {
@@ -290,7 +290,7 @@ for (const formato of ['segundos', 'fecha', 'sin cabecera']) {
     await boton.click();
     await expect(formulario.getByText('Has solicitado varios enlaces de confirmación. Por seguridad, debes esperar antes de solicitar otro.')).toBeVisible();
     await expect(formulario.getByText(`Podrás solicitar otro enlace en ${espera} segundos.`)).toBeVisible();
-    await expect(formulario.getByText('Supabase aceptó la solicitud del enlace.', { exact: false })).toHaveCount(0);
+    await expect(formulario.getByText('Solicitamos el envío del enlace de confirmación.', { exact: false })).toHaveCount(0);
     await page.reload();
     await entrada.fill(correo);
     await expect(boton).toBeDisabled();
@@ -322,7 +322,7 @@ test('informa cuando el proveedor rechaza la dirección y permite reintentar tra
   await expect(formulario.getByText('El servicio de correo aún no puede enviar enlaces a esta dirección. Contacta con TechPortfolio.')).toBeVisible();
   await expect(boton).toBeEnabled();
   await boton.click();
-  await expect(formulario.getByText('Supabase aceptó la solicitud del enlace.', { exact: false })).toBeVisible();
+  await expect(formulario.getByText('Solicitamos el envío del enlace de confirmación.', { exact: false })).toBeVisible();
   expect(intentos).toBe(2);
 });
 
