@@ -25,7 +25,7 @@ function enlaceLinkedIn(valor) {
 }
 
 export const perfil = {
-  nombre: 'Deiby Rodríguez',
+  nombre: 'Deyby Rodríguez',
   rol: 'Estudiante de Tecnología en Sistemas de Información',
   carrera: 'Tecnología en Sistemas de Información',
   institucion: 'Institución Universitaria Antonio José Camacho',

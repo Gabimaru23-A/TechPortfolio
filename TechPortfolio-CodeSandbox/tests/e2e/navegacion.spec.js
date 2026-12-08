@@ -24,7 +24,7 @@ test('muestra el banner, el perfil, los avisos de ejemplo y el contenido académ
   await expect(portada.getByRole('img', { name: /Computador/ })).toBeVisible();
   await expect(portada.getByRole('link')).toHaveCount(2);
   const perfil = page.getByRole('region', { name: 'Perfil y biografía' });
-  await expect(perfil.getByRole('heading', { name: 'Deiby Rodríguez', level: 3 })).toBeVisible();
+  await expect(perfil.getByRole('heading', { name: 'Deyby Rodríguez', level: 3 })).toBeVisible();
   await expect(perfil.getByText(/ficticio/)).toHaveCount(0);
   await expect(perfil.locator('.biography-items article')).toHaveCount(3);
 
