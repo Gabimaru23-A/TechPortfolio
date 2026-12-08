@@ -11,6 +11,8 @@ import { eliminarBorrador } from '../utils/borradorContacto.js';
 import { CorreoNoVerificado, registrarSolicitud, seguimientoDisponible, tokenVerificado } from '../utils/supabase.js';
 
 const inicial = { nombre: '', apellidos: '', correo: '', telefono: '', descripcion: '' };
+// El chat es opcional y está desactivado salvo que se indique lo contrario al compilar.
+const chatHabilitado = import.meta.env.VITE_CHAT_ENABLED === 'true';
 const ayudaNombre = 'Solo letras, hasta 20 caracteres.';
 
 function CampoContacto({ nombre, etiqueta, valor, error, cambiar, ayuda, multilinea, ...atributos }) {
@@ -145,7 +147,7 @@ export default function Contacto({ retorno, alCompletarRetorno }) {
       <PageHeading title="Contacto con" emphasis="TechPortfolio">
         Envía una consulta sobre un proyecto web, un catálogo o una herramienta que quieras mejorar.
       </PageHeading>
-      <ChatAsistente alSolicitarProyecto={irAlFormulario} />
+      {chatHabilitado && <ChatAsistente alSolicitarProyecto={irAlFormulario} />}
       <div className="contacto-solicitud">
         <form className="card contact-form" aria-labelledby="titulo-solicitud" onSubmit={tramitarSolicitud} noValidate>
           <div className="contact-form-heading">

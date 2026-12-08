@@ -1,5 +1,8 @@
-import { urlPagesPruebas } from '../../playwright.config.js';
+import { urlChatPruebas } from '../../playwright.config.js';
 import { expect, test } from './fixtures.js';
+
+// El sitio publicado no incluye el chat: estas pruebas usan una compilación que lo habilita.
+test.use({ baseURL: urlChatPruebas });
 
 const endpoint = 'https://supabase.example.test/functions/v1/chat-ti';
 const claveStorage = 'techportfolio.chat.v1';
@@ -199,18 +202,15 @@ test('el chat sin configuración queda desactivado y permite ir al formulario y 
   expect(sesiones).toHaveLength(0);
 });
 
-test.describe('build de GitHub Pages en un móvil', () => {
+test.describe('chat en un móvil', () => {
   test.use({ viewport: { width: 320, height: 720 }, hasTouch: true, isMobile: true });
 
-  test('carga la ruta hash, responde desde el subdirectorio y excluye configuración privada del paquete', async ({ context, page, request }) => {
-    const origen = new URL(urlPagesPruebas).origin;
-    await context.route(origen + '/**', route => route.continue());
-    const { consultas } = await simularChat(context, origen);
-    await page.goto(urlPagesPruebas + '#/contacto');
+  test('cabe a 320 px, responde y excluye configuración privada del paquete', async ({ context, page, request, baseURL }) => {
+    const { consultas } = await simularChat(context, baseURL);
+    await page.goto('/#/contacto');
     const scripts = await page.locator('script[src]').evaluateAll(nodos => nodos.map(nodo => nodo.src));
     expect(scripts).not.toHaveLength(0);
     for (const url of scripts) {
-      expect(url).toContain('/TechPortfolio/assets/');
       const recurso = await request.get(url);
       expect(recurso.ok()).toBe(true);
       expect(await recurso.text()).not.toMatch(/OPENAI_API_KEY|CHAT_TURNSTILE_SECRET_KEY|SUPABASE_SERVICE_ROLE_KEY|Eres TechPortfolio AI|api\.openai\.com/);

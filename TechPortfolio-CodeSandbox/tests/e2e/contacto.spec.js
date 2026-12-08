@@ -43,9 +43,6 @@ async function simularSupabase(context, baseURL, responder = () => ({ json: { co
     if (peticion.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
 
     const url = new URL(peticion.url());
-    if (url.pathname === '/functions/v1/chat-ti' && peticion.method() === 'GET') {
-      return route.fulfill({ json: { disponible: false }, headers });
-    }
     expect(peticion.method()).toBe('POST');
     expect(peticion.headers().apikey).toBe('sb_publishable_e2e');
     const datos = peticion.postDataJSON();

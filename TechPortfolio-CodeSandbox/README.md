@@ -1,6 +1,6 @@
 # TechPortfolio
 
-Portafolio web de soluciones TI desarrollado con React, JavaScript, Vite y CSS. Presenta el perfil de su autor, un catálogo de doce proyectos, un asistente de IA y un formulario de solicitudes con Supabase y EmailJS.
+Portafolio web de soluciones TI desarrollado con React, JavaScript, Vite y CSS. Presenta el perfil de su autor, un catálogo de doce proyectos y un formulario de solicitudes con Supabase y EmailJS.
 
 ## Instalación y ejecución
 
@@ -49,7 +49,7 @@ npm run preview -- --mode github-pages
 | Proyectos | `#/proyectos` | Doce fichas, filtros combinables de categoría y tecnología, diez fichas por página, detalle lateral y reintento de carga. |
 | Tecnologías | `#/tecnologias` | Uso de React, JavaScript y CSS, herramientas de IA, formación académica y tres experiencias ficticias. |
 | Propuesta de valor | `#/propuesta` | Carrusel de cuatro soluciones tecnológicas, sección de enfoque profesional y enlace al formulario. |
-| Contacto | `#/contacto` | TechPortfolio AI, registro, verificación por correo, seguimiento y cinco testimonios ficticios. |
+| Contacto | `#/contacto` | Formulario de registro, verificación por correo, seguimiento y cinco testimonios ficticios. |
 
 El parámetro `proyecto` permite enlazar directamente a una ficha, por ejemplo `#/proyectos?proyecto=TP-003`. El diálogo se puede cerrar con su botón, con Escape o pulsando fuera del panel. Al cerrar, el foco vuelve al botón de la ficha cuando está disponible.
 
@@ -146,9 +146,11 @@ Cuando haga falta una rotación autorizada, pausa `techportfolio-notificaciones`
 2. Consulta el UUID con el titular. Comprueba que un código inexistente y la consulta del UUID con otra identidad de pruebas devuelvan el mismo resultado. Actualiza a `en_revision` únicamente la solicitud de prueba y verifica el estado en Contacto.
 3. Comprueba que la cola contiene una confirmación y un aviso de cambio de estado para la solicitud. `enviada_en` indica que EmailJS aceptó el envío. Para verificar la recepción, abre el buzón autorizado y comprueba el UUID y la copia al correo oficial.
 
-## TechPortfolio AI
+## TechPortfolio AI (opcional)
 
-El asistente de Contacto ayuda a definir una necesidad, sugiere fichas del catálogo y dirige al visitante al formulario de solicitudes. React llama a la Edge Function `chat-ti`, que usa OpenAI Responses API para generar la respuesta. El modelo recomendado es `gpt-5.4-mini-2026-03-17`, una versión estable de coste reducido. La disponibilidad depende de la cuenta de API autorizada. [Responses API](https://developers.openai.com/api/docs/guides/text) · [Modelo GPT-5.4 mini](https://developers.openai.com/api/docs/models/gpt-5.4-mini)
+El chat está desactivado: el sitio publicado no lo muestra ni incluye su código. Se conserva en el repositorio como ampliación y se habilita con `VITE_CHAT_ENABLED=true` al compilar, después de completar la configuración de [Habilitar el chat](#habilitar-el-chat).
+
+Cuando está habilitado, el asistente de Contacto ayuda a definir una necesidad, sugiere fichas del catálogo y dirige al visitante al formulario de solicitudes. React llama a la Edge Function `chat-ti`, que usa OpenAI Responses API para generar la respuesta. El modelo recomendado es `gpt-5.4-mini-2026-03-17`, una versión estable de coste reducido. La disponibilidad depende de la cuenta de API autorizada. [Responses API](https://developers.openai.com/api/docs/guides/text) · [Modelo GPT-5.4 mini](https://developers.openai.com/api/docs/models/gpt-5.4-mini)
 
 `supabase/functions/chat-ti/prompt.mjs` mantiene las instrucciones en el servidor. El prompt delimita el alcance, el tono y los datos que el modelo puede presentar como hechos. El servidor reutiliza `src/data/portafolio.js` y `public/data/proyectos.json` para adjuntar los servicios, las tecnologías y hasta tres fichas relevantes según los turnos recientes. La consulta y el historial enviados por el visitante se tratan como texto de usuario.
 
@@ -179,6 +181,8 @@ La Edge Function comprueba los orígenes de GitHub Pages, `localhost:5173` y `12
 | `CHAT_TURNSTILE_SECRET_KEY` | Clave privada del widget. |
 | `CHAT_PUBLIC_ENABLED` | `true` una vez confirmadas las autorizaciones y el tratamiento aplicable. Si falta este ajuste o alguna credencial requerida, la interfaz indica que la activación está pendiente. |
 
+4. Define `VITE_CHAT_ENABLED=true` en `.env.local` para probarlo. Para publicarlo, agrega esa variable al paso **Compilar para GitHub Pages** de `.github/workflows/pages.yml`.
+
 Con la configuración autorizada, abre Contacto y activa el chat. Envía «Necesito desarrollar un sistema de inventarios», «Quiero utilizar React» y «¿Qué base de datos sería compatible con ese proyecto?». Comprueba que la tercera respuesta se refiera al inventario y al uso de React. Recarga para comprobar que el historial permanece disponible en el navegador.
 
 ## Estructura y manejo de datos
@@ -186,7 +190,7 @@ Con la configuración autorizada, abre Contacto y activa el chat. Envía «Neces
 | Ubicación | Contenido |
 | --- | --- |
 | `src/pages/` | Las cinco vistas de la aplicación. |
-| `src/components/` | Navegación, encabezados, filtros, tarjetas, paginación, panel lateral y chat. |
+| `src/components/` | Navegación, encabezados, filtros, tarjetas, paginación, panel lateral y chat opcional. |
 | `src/context/PortfolioContext.jsx` | Carga asíncrona del catálogo con `fetch`, cancelación al desmontar y recuperación ante errores. |
 | `src/data/site.js` | Perfil, formación, experiencia, testimonios, leyendas de demostración y enlaces sociales. |
 | `src/data/portafolio.js` | Datos públicos de contacto, tecnologías y soluciones que reutilizan el carrusel y la Edge Function del chat. |
@@ -204,11 +208,11 @@ Inicio y Proyectos consumen el mismo `public/data/proyectos.json` mediante `useC
 
 `npm test` comprueba rutas, catálogo, validación, migraciones y la firma de Cron con PostgreSQL local mediante PGlite. También verifica el contexto, la moderación, los errores, la persistencia y los límites del chat con dobles del proveedor. Las pruebas de registro, consulta y despacho usan identidades simuladas y un transporte de correo interceptado.
 
-Los recorridos de navegador usan Playwright con Vite en `127.0.0.1:4175` y una compilación de GitHub Pages en `127.0.0.1:4176/TechPortfolio/`.
+Los recorridos de navegador usan Playwright con Vite en `127.0.0.1:4175`, una compilación de GitHub Pages en `127.0.0.1:4176/TechPortfolio/` y otra con el chat habilitado en `127.0.0.1:4177`.
 
 ```bash
 npx playwright install chromium
 npm run test:e2e
 ```
 
-Si ya tienes Chrome o Edge instalado, puedes ejecutar la suite con `PLAYWRIGHT_CHANNEL` configurado como `chrome` o `msedge`, respectivamente. La suite cubre navegación, catálogo, carrusel con teclado y tacto, verificación por correo, registro, seguimiento, historial, reintentos y uso móvil del chat sobre la compilación de Pages. También recorre las cinco vistas a 375, 768, 1024 y 1440 píxeles para detectar desbordamientos. Simula Supabase y Turnstile y bloquea las conexiones externas. Los resultados y las trazas de fallos se guardan en `test-results/`.
+Si ya tienes Chrome o Edge instalado, puedes ejecutar la suite con `PLAYWRIGHT_CHANNEL` configurado como `chrome` o `msedge`, respectivamente. La suite cubre navegación, catálogo, carrusel con teclado y tacto, verificación por correo, registro, seguimiento, historial, reintentos y uso móvil del chat. También comprueba que la compilación de Pages no incluya el chat. Además, recorre las cinco vistas a 375, 768, 1024 y 1440 píxeles para detectar desbordamientos. Simula Supabase y Turnstile y bloquea las conexiones externas. Los resultados y las trazas de fallos se guardan en `test-results/`.
